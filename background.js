@@ -4,6 +4,9 @@ importScripts("shared/rules.js");
 
 const { DEFAULT_SETTINGS } = NoReelsRules;
 const { PLATFORM_RULES } = NoReelsRules;
+const platformSettingKeys = new Set(
+  Object.values(PLATFORM_RULES).map(({ enabledKey }) => enabledKey)
+);
 
 async function currentSettings() {
   return chrome.storage.sync.get(DEFAULT_SETTINGS);
@@ -50,7 +53,7 @@ chrome.runtime.onStartup.addListener(applyRedirectRules);
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (
     areaName === "sync" &&
-    (changes.instagramEnabled || changes.youtubeEnabled)
+    Object.keys(changes).some((key) => platformSettingKeys.has(key))
   ) {
     applyRedirectRules();
   }

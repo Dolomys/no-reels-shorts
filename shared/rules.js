@@ -6,27 +6,40 @@
     youtubeEnabled: true
   });
 
-  const PLATFORM_RULES = Object.freeze({
-    instagram: Object.freeze({
-      enabledKey: "instagramEnabled",
-      hostnames: Object.freeze(["instagram.com", "www.instagram.com"]),
-      blockedPath: /^\/reels?(?:\/|$)/,
-      redirectRuleId: 1,
+  function createPlatformRule({
+    enabledKey,
+    hostnames,
+    redirectHostnameRegex,
+    redirectRuleId,
+    routePattern,
+    safeUrl
+  }) {
+    return Object.freeze({
+      enabledKey,
+      hostnames: Object.freeze(hostnames),
+      blockedPath: new RegExp(`^/${routePattern}(?:/|$)`),
+      redirectRuleId,
       redirectRegex:
-        "^https?://(www\\.)?instagram\\.com/reels?([/?#].*)?$",
+        `^https?://${redirectHostnameRegex}/${routePattern}([/?#].*)?$`,
+      safeUrl
+    });
+  }
+
+  const PLATFORM_RULES = Object.freeze({
+    instagram: createPlatformRule({
+      enabledKey: "instagramEnabled",
+      hostnames: ["instagram.com", "www.instagram.com"],
+      redirectHostnameRegex: "(www\\.)?instagram\\.com",
+      redirectRuleId: 1,
+      routePattern: "reels?",
       safeUrl: "https://www.instagram.com/"
     }),
-    youtube: Object.freeze({
+    youtube: createPlatformRule({
       enabledKey: "youtubeEnabled",
-      hostnames: Object.freeze([
-        "youtube.com",
-        "www.youtube.com",
-        "m.youtube.com"
-      ]),
-      blockedPath: /^\/shorts(?:\/|$)/,
+      hostnames: ["youtube.com", "www.youtube.com", "m.youtube.com"],
+      redirectHostnameRegex: "(www\\.|m\\.)?youtube\\.com",
       redirectRuleId: 2,
-      redirectRegex:
-        "^https?://(www\\.|m\\.)?youtube\\.com/shorts([/?#].*)?$",
+      routePattern: "shorts",
       safeUrl: "https://www.youtube.com/"
     })
   });
