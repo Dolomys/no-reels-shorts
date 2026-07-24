@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pause Reels & Shorts</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="logo" aria-hidden="true">
+          <span></span>
+        </div>
+        <div>
+          <p class="eyebrow">MODE CALME</p>
+          <h1>Pause Reels</h1>
+        </div>
+      </header>
+
+      <p class="intro">
+        Coupe les formats courts qui grignotent ton attention.
+      </p>
+
+      <section class="platforms" aria-label="Plateformes bloquées">
+        <label class="platform" for="instagramEnabled">
+          <span class="platform-icon instagram" aria-hidden="true">I</span>
+          <span class="platform-copy">
+            <strong>Instagram</strong>
+            <small>Reels masqués</small>
+          </span>
+          <input
+            id="instagramEnabled"
+            type="checkbox"
+            role="switch"
+            aria-label="Bloquer les Reels Instagram"
+          >
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+
+        <label class="platform" for="youtubeEnabled">
+          <span class="platform-icon youtube" aria-hidden="true">
+            <span class="play"></span>
+          </span>
+          <span class="platform-copy">
+            <strong>YouTube</strong>
+            <small>Shorts masqués</small>
+          </span>
+          <input
+            id="youtubeEnabled"
+            type="checkbox"
+            role="switch"
+            aria-label="Bloquer les Shorts YouTube"
+          >
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+      </section>
+
+      <div class="status" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="statusText">Protection active</span>
+      </div>
+
+      <footer>100 % local · aucune donnée collectée</footer>
+    </main>
+
+    <script src="../shared/rules.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "pause-reels-shorts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Extension Chrome locale pour bloquer les Reels Instagram et les Shorts YouTube.",
+  "scripts": {
+    "test": "node --test",
+    "validate": "node scripts/validate.mjs",
+    "check": "npm run test && npm run validate"
+  }
+}

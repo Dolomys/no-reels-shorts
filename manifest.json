@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Pause Reels & Shorts",
+  "version": "1.0.0",
+  "description": "Bloque les Reels Instagram et les Shorts YouTube pour retrouver un web plus calme.",
+  "minimum_chrome_version": "105",
+  "permissions": [
+    "declarativeNetRequest",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.instagram.com/*",
+    "https://*.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Pause Reels & Shorts",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.instagram.com/*",
+        "https://*.youtube.com/*"
+      ],
+      "css": [
+        "content/blocker.css"
+      ],
+      "js": [
+        "shared/rules.js",
+        "content/blocker.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
