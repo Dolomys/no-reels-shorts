@@ -6,21 +6,26 @@
     youtubeEnabled: true
   });
 
+  function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
   function createPlatformRule({
     enabledKey,
     hostnames,
-    redirectHostnameRegex,
     redirectRuleId,
     routePattern,
     safeUrl
   }) {
+    const hostnamePattern = hostnames.map(escapeRegex).join("|");
+
     return Object.freeze({
       enabledKey,
       hostnames: Object.freeze(hostnames),
       blockedPath: new RegExp(`^/${routePattern}(?:/|$)`),
       redirectRuleId,
       redirectRegex:
-        `^https?://${redirectHostnameRegex}/${routePattern}([/?#].*)?$`,
+        `^https?://(${hostnamePattern})/${routePattern}([/?#].*)?$`,
       safeUrl
     });
   }
@@ -29,7 +34,6 @@
     instagram: createPlatformRule({
       enabledKey: "instagramEnabled",
       hostnames: ["instagram.com", "www.instagram.com"],
-      redirectHostnameRegex: "(www\\.)?instagram\\.com",
       redirectRuleId: 1,
       routePattern: "reels?",
       safeUrl: "https://www.instagram.com/"
@@ -37,7 +41,6 @@
     youtube: createPlatformRule({
       enabledKey: "youtubeEnabled",
       hostnames: ["youtube.com", "www.youtube.com", "m.youtube.com"],
-      redirectHostnameRegex: "(www\\.|m\\.)?youtube\\.com",
       redirectRuleId: 2,
       routePattern: "shorts",
       safeUrl: "https://www.youtube.com/"

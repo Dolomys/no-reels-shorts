@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   DEFAULT_SETTINGS,
+  PLATFORM_RULES,
   blockedDestination,
   platformForHostname
 } = require("../shared/rules.js");
@@ -62,5 +63,27 @@ test("respects per-platform settings", () => {
   assert.equal(
     blockedDestination("https://www.youtube.com/shorts/ABC123", settings),
     "https://www.youtube.com/"
+  );
+});
+
+test("network redirect patterns match every supported short-form hostname", () => {
+  const instagramRedirect = new RegExp(PLATFORM_RULES.instagram.redirectRegex);
+  const youtubeRedirect = new RegExp(PLATFORM_RULES.youtube.redirectRegex);
+
+  assert.equal(
+    instagramRedirect.test("https://www.instagram.com/reel/ABC123/"),
+    true
+  );
+  assert.equal(
+    instagramRedirect.test("https://instagram.com/reels/"),
+    true
+  );
+  assert.equal(
+    youtubeRedirect.test("https://m.youtube.com/shorts/ABC123"),
+    true
+  );
+  assert.equal(
+    youtubeRedirect.test("https://www.youtube.com/watch?v=ABC123"),
+    false
   );
 });
