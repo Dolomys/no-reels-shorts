@@ -3,33 +3,7 @@
 importScripts("shared/rules.js");
 
 const { DEFAULT_SETTINGS } = NoReelsRules;
-
-const REDIRECT_RULES = Object.freeze({
-  instagram: {
-    id: 1,
-    priority: 1,
-    action: {
-      type: "redirect",
-      redirect: { url: "https://www.instagram.com/" }
-    },
-    condition: {
-      regexFilter: "^https?://(www\\.)?instagram\\.com/reels?([/?#].*)?$",
-      resourceTypes: ["main_frame"]
-    }
-  },
-  youtube: {
-    id: 2,
-    priority: 1,
-    action: {
-      type: "redirect",
-      redirect: { url: "https://www.youtube.com/" }
-    },
-    condition: {
-      regexFilter: "^https?://(www\\.|m\\.)?youtube\\.com/shorts([/?#].*)?$",
-      resourceTypes: ["main_frame"]
-    }
-  }
-});
+const { PLATFORM_RULES } = NoReelsRules;
 
 async function currentSettings() {
   return chrome.storage.sync.get(DEFAULT_SETTINGS);
@@ -37,18 +11,24 @@ async function currentSettings() {
 
 async function applyRedirectRules() {
   const settings = await currentSettings();
-  const addRules = [];
-
-  if (settings.instagramEnabled) {
-    addRules.push(REDIRECT_RULES.instagram);
-  }
-
-  if (settings.youtubeEnabled) {
-    addRules.push(REDIRECT_RULES.youtube);
-  }
+  const platformRules = Object.values(PLATFORM_RULES);
+  const addRules = platformRules
+    .filter((rule) => settings[rule.enabledKey])
+    .map((rule) => ({
+      id: rule.redirectRuleId,
+      priority: 1,
+      action: {
+        type: "redirect",
+        redirect: { url: rule.safeUrl }
+      },
+      condition: {
+        regexFilter: rule.redirectRegex,
+        resourceTypes: ["main_frame"]
+      }
+    }));
 
   await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: Object.values(REDIRECT_RULES).map(({ id }) => id),
+    removeRuleIds: platformRules.map(({ redirectRuleId }) => redirectRuleId),
     addRules
   });
 }

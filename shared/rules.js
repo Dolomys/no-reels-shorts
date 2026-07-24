@@ -11,6 +11,9 @@
       enabledKey: "instagramEnabled",
       hostnames: Object.freeze(["instagram.com", "www.instagram.com"]),
       blockedPath: /^\/reels?(?:\/|$)/,
+      redirectRuleId: 1,
+      redirectRegex:
+        "^https?://(www\\.)?instagram\\.com/reels?([/?#].*)?$",
       safeUrl: "https://www.instagram.com/"
     }),
     youtube: Object.freeze({
@@ -21,6 +24,9 @@
         "m.youtube.com"
       ]),
       blockedPath: /^\/shorts(?:\/|$)/,
+      redirectRuleId: 2,
+      redirectRegex:
+        "^https?://(www\\.|m\\.)?youtube\\.com/shorts([/?#].*)?$",
       safeUrl: "https://www.youtube.com/"
     })
   });

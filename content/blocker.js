@@ -30,11 +30,9 @@
       return;
     }
 
-    document.documentElement.dataset[
-      platform === "instagram"
-        ? "pauseReelsInstagram"
-        : "pauseReelsYoutube"
-    ] = isEnabled() ? "on" : "off";
+    document.documentElement.dataset[currentBehavior.datasetKey] = isEnabled()
+      ? "on"
+      : "off";
   }
 
   function redirectBlockedRoute() {
@@ -53,11 +51,15 @@
   }
 
   function markInstagramReels() {
-    document
-      .querySelectorAll('article a[href^="/reel/"], article a[href^="/reels/"]')
-      .forEach((link) => {
-        link.closest("article")?.setAttribute("data-pause-reels-blocked", "");
-      });
+    document.querySelectorAll("article time").forEach((timestamp) => {
+      const permalink = timestamp.closest(
+        'a[href^="/reel/"], a[href^="/reels/"]'
+      );
+
+      permalink
+        ?.closest("article")
+        ?.setAttribute("data-pause-reels-blocked", "");
+    });
   }
 
   function markYouTubeShorts() {
@@ -69,6 +71,18 @@
     });
   }
 
+  const platformBehaviors = Object.freeze({
+    instagram: Object.freeze({
+      datasetKey: "pauseReelsInstagram",
+      markBlockedContent: markInstagramReels
+    }),
+    youtube: Object.freeze({
+      datasetKey: "pauseReelsYoutube",
+      markBlockedContent: markYouTubeShorts
+    })
+  });
+  const currentBehavior = platformBehaviors[platform];
+
   function scanPage() {
     scanScheduled = false;
     updateDocumentState();
@@ -77,11 +91,7 @@
       return;
     }
 
-    if (platform === "instagram") {
-      markInstagramReels();
-    } else {
-      markYouTubeShorts();
-    }
+    currentBehavior.markBlockedContent();
   }
 
   function scheduleScan() {
