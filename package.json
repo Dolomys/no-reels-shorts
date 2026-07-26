@@ -6,8 +6,8 @@
   "author": "Alexandre Florent <alexandreflo13@gmail.com>",
   "license": "MIT",
   "scripts": {
-    "test": "node --test test/",
-    "test:e2e": "node --test e2e/",
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:e2e": "node --test \"e2e/**/*.test.mjs\"",
     "validate": "node scripts/validate.mjs",
     "check": "npm run test && npm run validate",
     "screenshots": "node scripts/screenshots.mjs",
