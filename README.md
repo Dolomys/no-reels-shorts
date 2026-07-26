@@ -1,56 +1,115 @@
 # Pause Reels & Shorts
 
-Extension Chrome Manifest V3 qui bloque les Reels Instagram et les Shorts
-YouTube, mesure le temps d'écran et aide à réduire les sites « réflexes » —
-sans serveur, compte ou collecte de données.
+> A Manifest V3 Chrome extension that blocks Instagram/Facebook Reels and
+> YouTube Shorts, measures your *actually active* screen time, and adds
+> progressive friction on the sites you open on reflex — with no server, no
+> account, and no data collection.
 
-## Installation
+[![CI](https://github.com/OWNER/no-reels-shorts/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/no-reels-shorts/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-1. Ouvre `chrome://extensions` dans Chrome.
-2. Active le **Mode développeur** en haut à droite.
-3. Clique sur **Charger l’extension non empaquetée**.
-4. Sélectionne le dossier `no-reels-shorts`.
-5. Épingle l’extension depuis le menu des extensions pour accéder aux réglages.
+🇫🇷 [Version française](README.fr.md)
 
-## Fonctionnement
+<p align="center">
+  <img src="docs/screenshots/popup.png" alt="Extension popup: platform toggles, daily screen-time dial and reflex-site suggestions" width="360">
+</p>
 
-### Blocage des formats courts
+## What it does
 
-- Les pages `/reel`, `/reels` et `/shorts` sont redirigées vers l’accueil.
-- Les liens, cartes et rayons de formats courts sont masqués dans les fils.
-- Instagram et YouTube peuvent être activés séparément dans le popup.
+**Blocks short-form feeds.** `/reel`, `/reels` and `/shorts` routes on
+Instagram, Facebook and YouTube redirect to the home feed before a single
+network request leaves the browser, and short-form cards, shelves and links
+are hidden inside regular feeds. Each platform can be toggled independently.
 
-### Temps d’écran
+**Measures real screen time.** Time only counts when the tab is foreground,
+the window is focused and you are not idle (unless media is playing). It is
+recorded per site and per hour, sliced across hour boundaries so intervals
+crossing midnight stay accurate.
 
-- Le temps **réellement actif** (onglet au premier plan, fenêtre focus,
-  utilisateur non inactif — sauf vidéo en cours) est mesuré par site et par
-  heure, ainsi que le nombre d’ouvertures.
-- Les sites ouverts par réflexe (temps ou ouvertures élevés sur plusieurs
-  jours) sont **suggérés** dans le popup ; en accepter un demande la
-  permission pour ce site uniquement et lui fixe un budget quotidien.
-- Sur un site sous budget, la friction est progressive : rappel discret à
-  70 % du budget, écran d’interruption au dépassement (2 rallonges de 5 min
-  maximum), puis blocage jusqu’au lendemain.
-- Le badge de l’icône affiche les minutes du jour sur le site courant.
-- La page **Statistiques** (lien dans le popup) montre le temps par jour,
-  par site et par heure sur 7/14/30 jours, et permet d’exporter les données
-  en JSON.
+**Detects reflex sites and adds friction.** Sites with high multi-day time
+or open counts are *suggested* in the popup. Accepting one requests host
+permission **for that site only** and assigns it a daily budget. Friction is
+progressive: a discreet reminder at 70 % of budget, an interruption screen
+on overrun (two 5-minute extensions max), then a block until the next day.
 
-### Vie privée
+**Shows you the data.** The toolbar badge displays today's minutes on the
+current site. A stats page charts time per day, per site and per hour over
+7/14/30 days, with JSON export.
 
-- Tout est stocké localement (`chrome.storage.local`, purge après 90 jours) ;
-  les réglages de blocage utilisent `chrome.storage.sync`.
-- La permission `tabs` sert uniquement à identifier le site de l’onglet
-  actif ; aucune donnée n’est transmise nulle part.
-- Les permissions d’accès aux sites sont demandées site par site, au moment
-  où tu choisis de les surveiller.
+<p align="center">
+  <img src="docs/screenshots/stats.png" alt="Stats page: stacked time-per-day chart and hourly activity dial" width="720">
+</p>
 
-Après une modification du code, clique sur le bouton **Actualiser** de
-l’extension dans `chrome://extensions`, puis recharge les onglets Instagram et
-YouTube déjà ouverts.
+## Privacy
 
-## Vérification
+- Everything is stored locally: stats in `chrome.storage.local` (pruned
+  after 90 days), blocking settings in `chrome.storage.sync`. Nothing is
+  ever transmitted anywhere.
+- The `tabs` permission is used solely to identify the site of the active
+  tab for time tracking.
+- Host access beyond the three blocked platforms is requested **site by
+  site**, at the moment you choose to monitor a site — via
+  `optional_host_permissions`, never up front.
+
+See [PRIVACY.md](PRIVACY.md) for the full policy.
+
+## Architecture
+
+Vanilla JavaScript, zero runtime dependencies, no build step.
+
+```
+background.js        MV3 service worker: tracking loop, badge, dynamic rules
+shared/rules.js      Single source of truth for platform blocking rules
+shared/tracking.js   Pure time-tracking domain logic (fully unit-tested)
+content/blocker.js   Hides short-form content inside feeds (all platforms)
+content/friction.js  Budget reminders, interstitial and daily block
+popup/               Toggles, daily dials, reflex-site suggestions
+stats/               Charts: per-day, per-site, per-hour + JSON export
+```
+
+Design decisions worth noting:
+
+- **`declarativeNetRequest` over content-script redirects** — blocked
+  routes redirect at the network layer, before any page code runs, and the
+  rules are toggled dynamically when settings change.
+- **`chrome.storage.session` for tracking state** — the MV3 service worker
+  can be killed at any time; session storage keeps the open interval and
+  visit-gap state alive across restarts without touching disk.
+- **Serialized tracking updates** — tab, focus, idle and alarm events
+  arrive in bursts and share state, so updates go through a promise queue
+  instead of racing.
+- **Dynamically registered content scripts** — friction scripts are
+  registered with `chrome.scripting` only for sites whose host permission
+  was actually granted, and unregistered when permission is revoked.
+- **Shared rule/domain modules** — the same `shared/*.js` files run in the
+  service worker, the content scripts, the extension pages and the Node
+  test runner, so blocking and budget logic is tested once and used
+  everywhere.
+
+## Install (developer mode)
+
+1. Clone the repository.
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the repository folder.
+4. Pin the extension to reach the settings popup.
+
+After editing the code, hit the extension's **Reload** button in
+`chrome://extensions`, then reload any open Instagram/YouTube/Facebook tabs.
+
+## Development
 
 ```sh
-npm run check
+npm install        # dev tooling only (Puppeteer for e2e & screenshots)
+npm run check      # unit tests (node:test) + manifest validation
+npm run test:e2e   # loads the extension in headless Chrome, verifies redirects
+npm run screenshots  # regenerates docs/screenshots from seeded demo data
+npm run package    # builds the Chrome Web Store zip into dist/
 ```
+
+The unit suite covers the domain logic (blocking rules, hour-slicing,
+friction stages, reflex-site suggestions); the e2e suite asserts the real
+redirect behaviour in a live Chrome with the extension loaded.
+
+## License
+
+[MIT](LICENSE) — © Alexandre Florent
