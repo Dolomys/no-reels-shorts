@@ -10,13 +10,25 @@ if (manifest.manifest_version !== 3) {
   throw new Error("manifest.json doit utiliser Manifest V3");
 }
 
+// Fichiers non référencés par le manifest : page de stats (ouverte via
+// runtime.getURL) et script de friction (enregistré dynamiquement).
+const dynamicFiles = [
+  "shared/tracking.js",
+  "content/friction.js",
+  "popup/popup.js",
+  "stats/stats.html",
+  "stats/stats.css",
+  "stats/stats.js"
+];
+
 const referencedFiles = [
   manifest.background?.service_worker,
   manifest.action?.default_popup,
   ...manifest.content_scripts.flatMap((script) => [
     ...(script.css ?? []),
     ...(script.js ?? [])
-  ])
+  ]),
+  ...dynamicFiles
 ].filter(Boolean);
 
 await Promise.all(

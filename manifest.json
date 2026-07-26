@@ -1,29 +1,49 @@
 {
   "manifest_version": 3,
   "name": "Pause Reels & Shorts",
-  "version": "1.0.0",
-  "description": "Bloque les Reels Instagram et les Shorts YouTube pour retrouver un web plus calme.",
-  "minimum_chrome_version": "105",
+  "version": "1.1.0",
+  "description": "Bloque les Reels Instagram et les Shorts YouTube, mesure ton temps d'écran et t'aide à réduire les sites réflexes.",
+  "minimum_chrome_version": "110",
   "permissions": [
     "declarativeNetRequest",
-    "storage"
+    "storage",
+    "tabs",
+    "idle",
+    "alarms",
+    "scripting"
   ],
   "host_permissions": [
     "https://*.instagram.com/*",
-    "https://*.youtube.com/*"
+    "https://*.youtube.com/*",
+    "https://*.facebook.com/*"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
   "action": {
     "default_title": "Pause Reels & Shorts",
-    "default_popup": "popup/popup.html"
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png",
+      "48": "assets/icon48.png"
+    }
   },
   "content_scripts": [
     {
       "matches": [
         "https://*.instagram.com/*",
-        "https://*.youtube.com/*"
+        "https://*.youtube.com/*",
+        "https://*.facebook.com/*"
       ],
       "css": [
         "content/blocker.css"

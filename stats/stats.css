@@ -1,0 +1,403 @@
+:root {
+  color-scheme: light;
+  /* Design system : police unique SF Rounded. */
+  font-family:
+    ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", ui-sans-serif, sans-serif;
+  font-synthesis: none;
+
+  --label: #1d1d1f;
+  --secondary: #6e6e73;
+  --tertiary: #8e8e93;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --separator: rgba(60, 60, 67, 0.12);
+  --gridline: #ececf0;
+  --baseline: #d1d1d6;
+  --fill-quaternary: rgba(120, 120, 128, 0.08);
+
+  /* Palette accessible (deutéranopie / protanopie). */
+  --primary: #007aff;
+  --primary-tint: rgba(0, 122, 255, 0.12);
+  --success: #34c759;
+  --success-text: #248a3d;
+  --warning: #ff9500;
+  --urgent: #ff3b30;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--label);
+  /* Fond aurora : vert / bleu / violet. */
+  background:
+    radial-gradient(at 85% -8%, rgba(52, 199, 89, 0.16), transparent 45%),
+    radial-gradient(at -8% 12%, rgba(0, 122, 255, 0.12), transparent 40%),
+    radial-gradient(at 108% 60%, rgba(175, 82, 222, 0.1), transparent 45%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 40px 22px 44px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+/* Écho : la mascotte entière (fond transparent), jamais recadrée. */
+.echo {
+  display: block;
+  width: 54px;
+  height: auto;
+  filter: drop-shadow(0 5px 12px rgba(52, 199, 89, 0.28));
+}
+
+.eyebrow {
+  margin: 0 0 2px;
+  color: var(--tertiary);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+}
+
+h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+header .ghost {
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0 15px;
+  cursor: pointer;
+  color: var(--label);
+  border: 1px solid var(--separator);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+header .ghost:hover {
+  background: #fbfbfd;
+}
+
+header .ghost:focus-visible,
+.filters .range:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.tile {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(29, 29, 31, 0.05);
+}
+
+.tile-label {
+  margin: 0 0 6px;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tile-value {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.tile-note {
+  margin: 4px 0 0;
+  color: var(--tertiary);
+  font-size: 11px;
+}
+
+.filters {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.12);
+}
+
+.filters .range {
+  min-height: 28px;
+  padding: 0 14px;
+  cursor: pointer;
+  color: var(--label);
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.filters .range.selected {
+  font-weight: 600;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.06);
+}
+
+.card {
+  margin-bottom: 14px;
+  padding: 20px 22px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(29, 29, 31, 0.05);
+}
+
+.card h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.card-note {
+  margin: 0 0 10px;
+  color: var(--tertiary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 8px 0 4px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.chart {
+  overflow-x: auto;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Cadran radial : signature visuelle circulaire du design system. */
+.chart.radial svg {
+  max-width: 300px;
+  margin: 6px auto 2px;
+}
+
+.chart .center-value {
+  fill: var(--label);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.chart .center-caption {
+  fill: var(--tertiary);
+  font-size: 11px;
+}
+
+.chart text {
+  fill: var(--tertiary);
+  font-family: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .hover-band {
+  fill: transparent;
+}
+
+.chart .hover-band:hover {
+  fill: var(--fill-quaternary);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  padding: 8px 10px;
+  color: var(--tertiary);
+  border-bottom: 1px solid var(--separator);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+}
+
+td {
+  padding: 10px;
+  border-bottom: 1px solid rgba(60, 60, 67, 0.08);
+  vertical-align: middle;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+th.num,
+td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.site-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+td select {
+  min-height: 30px;
+  padding: 0 8px;
+  color: var(--label);
+  border: 1px solid var(--separator);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+td .action {
+  min-height: 30px;
+  padding: 0 13px;
+  cursor: pointer;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+td .action.watch {
+  color: var(--primary);
+  background: var(--primary-tint);
+}
+
+td .action.watch:hover {
+  background: rgba(0, 122, 255, 0.2);
+}
+
+td .action.unwatch {
+  color: #c93400;
+  background: rgba(255, 59, 48, 0.1);
+}
+
+td .action.unwatch:hover {
+  background: rgba(255, 59, 48, 0.16);
+}
+
+footer {
+  margin-top: 24px;
+  color: var(--tertiary);
+  font-size: 11px;
+  text-align: center;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 10;
+  max-width: 260px;
+  padding: 9px 12px;
+  pointer-events: none;
+  color: var(--label);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow: 0 10px 30px rgba(29, 29, 31, 0.16);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tooltip .tooltip-title {
+  font-weight: 650;
+}
+
+.tooltip .tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tooltip .tooltip-row .legend-swatch {
+  width: 8px;
+  height: 8px;
+}
+
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

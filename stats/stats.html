@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Statistiques · Pause Reels & Shorts</title>
+    <link rel="stylesheet" href="stats.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <img class="echo" src="../assets/echo.png" alt=""
+          width="54" height="40">
+        <div>
+          <p class="eyebrow">ÉCHO · STATISTIQUES</p>
+          <h1>Ton temps d'écran</h1>
+        </div>
+        <button id="exportButton" class="ghost" type="button">
+          Exporter (JSON)
+        </button>
+      </header>
+
+      <section class="tiles" aria-label="Résumé">
+        <article class="tile">
+          <p class="tile-label">Aujourd'hui</p>
+          <p class="tile-value" id="tileToday">—</p>
+          <p class="tile-note" id="tileTodayNote"></p>
+        </article>
+        <article class="tile">
+          <p class="tile-label">7 derniers jours</p>
+          <p class="tile-value" id="tileWeek">—</p>
+          <p class="tile-note" id="tileWeekNote"></p>
+        </article>
+        <article class="tile">
+          <p class="tile-label">Ouvertures réflexes aujourd'hui</p>
+          <p class="tile-value" id="tileVisits">—</p>
+          <p class="tile-note" id="tileVisitsNote"></p>
+        </article>
+      </section>
+
+      <div class="filters" role="group" aria-label="Période">
+        <button type="button" class="range" data-days="7">7 jours</button>
+        <button
+          type="button"
+          class="range selected"
+          data-days="14"
+          aria-pressed="true"
+        >
+          14 jours
+        </button>
+        <button type="button" class="range" data-days="30">30 jours</button>
+      </div>
+
+      <section class="card" aria-label="Temps par jour">
+        <h2>Temps par jour</h2>
+        <div class="legend" id="dailyLegend"></div>
+        <div class="chart" id="dailyChart"></div>
+      </section>
+
+      <section class="card" aria-label="Heures de la journée">
+        <h2>À quelles heures tu craques</h2>
+        <p class="card-note">
+          Temps cumulé par heure sur la période, minuit en haut du cadran.
+        </p>
+        <div class="legend" id="hoursLegend"></div>
+        <div class="chart radial" id="hoursChart"></div>
+      </section>
+
+      <section class="card" aria-label="Détail par site">
+        <h2>Par site</h2>
+        <p class="card-note">
+          Le budget est ta limite quotidienne : rappel discret à 70 %, puis
+          interruption et blocage une fois dépassé. Choisis un budget et
+          clique sur « Surveiller » pour l'activer sur un site.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Site</th>
+                <th scope="col" class="num">Aujourd'hui</th>
+                <th scope="col" class="num">Moyenne / jour</th>
+                <th scope="col" class="num">Ouvertures / jour</th>
+                <th scope="col">Budget</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="sitesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>100 % local · les données restent dans ton navigateur</footer>
+    </main>
+
+    <div class="tooltip" id="tooltip" role="presentation" hidden></div>
+
+    <script src="../shared/tracking.js"></script>
+    <script src="stats.js"></script>
+  </body>
+</html>

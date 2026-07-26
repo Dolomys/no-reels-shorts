@@ -1,40 +1,32 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pause Reels & Shorts</title>
-    <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <main>
       <header>
-        <div class="logo" aria-hidden="true">
-          <span></span>
-        </div>
+        <img class="echo" src="../assets/echo.png" alt="" width="44" height="33" />
         <div>
-          <p class="eyebrow">MODE CALME</p>
-          <h1>Pause Reels</h1>
+          <p class="eyebrow">ÉCHO · MODE CALME</p>
+          <h1>Pause Reels &amp; Shorts</h1>
         </div>
       </header>
 
-      <p class="intro">
-        Coupe les formats courts qui grignotent ton attention.
-      </p>
+      <p class="intro">Écho coupe les formats courts et veille sur ton temps d'écran.</p>
 
       <section class="platforms" aria-label="Plateformes bloquées">
         <label class="platform" for="instagramEnabled">
-          <span class="platform-icon instagram" aria-hidden="true">I</span>
+          <img class="platform-icon" src="../assets/insta.jpeg" alt=""
+            width="28" height="28" />
           <span class="platform-copy">
             <strong>Instagram</strong>
             <small>Reels masqués</small>
           </span>
-          <input
-            id="instagramEnabled"
-            type="checkbox"
-            role="switch"
-            aria-label="Bloquer les Reels Instagram"
-          >
+          <input id="instagramEnabled" type="checkbox" role="switch" aria-label="Bloquer les Reels Instagram" />
           <span class="switch" aria-hidden="true"></span>
         </label>
 
@@ -46,14 +38,31 @@
             <strong>YouTube</strong>
             <small>Shorts masqués</small>
           </span>
-          <input
-            id="youtubeEnabled"
-            type="checkbox"
-            role="switch"
-            aria-label="Bloquer les Shorts YouTube"
-          >
+          <input id="youtubeEnabled" type="checkbox" role="switch" aria-label="Bloquer les Shorts YouTube" />
           <span class="switch" aria-hidden="true"></span>
         </label>
+
+        <label class="platform" for="facebookEnabled">
+          <img class="platform-icon round" src="../assets/facebook.png" alt=""
+            width="28" height="28" />
+          <span class="platform-copy">
+            <strong>Facebook</strong>
+            <small>Reels masqués</small>
+          </span>
+          <input id="facebookEnabled" type="checkbox" role="switch" aria-label="Bloquer les Reels Facebook" />
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+      </section>
+
+      <section class="screen-time" id="screenTimeSection" aria-label="Temps d'écran du jour" hidden>
+        <h2>Temps d'écran aujourd'hui</h2>
+        <div class="hero" id="heroDial"></div>
+        <ul id="watchedList"></ul>
+      </section>
+
+      <section class="suggestions" id="suggestionsSection" aria-label="Sites à surveiller" hidden>
+        <h2>Sites réflexes détectés</h2>
+        <ul id="suggestionsList"></ul>
       </section>
 
       <div class="status" role="status" aria-live="polite">
@@ -61,10 +70,13 @@
         <span id="statusText">Protection active</span>
       </div>
 
+      <a class="stats-link" id="statsLink" href="#"> Voir les statistiques → </a>
+
       <footer>100 % local · aucune donnée collectée</footer>
     </main>
 
     <script src="../shared/rules.js"></script>
+    <script src="../shared/tracking.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>
