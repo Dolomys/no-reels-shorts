@@ -382,6 +382,16 @@ input:checked + .switch::after {
   white-space: nowrap;
 }
 
+.site-favicon {
+  flex: none;
+  border-radius: 4px;
+}
+
+.watched-copy strong .site-favicon {
+  margin-right: 6px;
+  vertical-align: text-bottom;
+}
+
 .watched-copy small {
   color: var(--secondary);
   font-size: 10px;

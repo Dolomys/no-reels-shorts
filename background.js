@@ -21,6 +21,12 @@ const platformSettingKeys = new Set(
 );
 const HEARTBEAT_ALARM = "pause-reels-heartbeat";
 const FRICTION_SCRIPT_PREFIX = "pause-friction-";
+// L'ordre compte : friction.js dépend de tracking.js.
+const FRICTION_SCRIPTS = [
+  "shared/tracking.js",
+  "content/heartbeat.js",
+  "content/friction.js"
+];
 // Palette du design system : temps actif en bleu primaire, puis les
 // paliers avertissement et urgent.
 const BADGE_COLORS = Object.freeze({
@@ -212,21 +218,29 @@ async function syncFrictionScripts() {
   }
 
   const registered = await chrome.scripting.getRegisteredContentScripts();
+  // Une inscription dont la liste de scripts a changé (mise à jour de
+  // l'extension) doit être refaite : elle persiste d'une session à l'autre.
   const staleIds = registered
-    .map(({ id }) => id)
-    .filter((id) => id.startsWith(FRICTION_SCRIPT_PREFIX) && !desired.has(id));
+    .filter(
+      ({ id, js }) =>
+        id.startsWith(FRICTION_SCRIPT_PREFIX) &&
+        (!desired.has(id) || js.join() !== FRICTION_SCRIPTS.join())
+    )
+    .map(({ id }) => id);
 
   if (staleIds.length > 0) {
     await chrome.scripting.unregisterContentScripts({ ids: staleIds });
   }
 
-  const registeredIds = new Set(registered.map(({ id }) => id));
+  const registeredIds = new Set(
+    registered.map(({ id }) => id).filter((id) => !staleIds.includes(id))
+  );
   const missing = [...desired.entries()]
     .filter(([id]) => !registeredIds.has(id))
     .map(([id, domain]) => ({
       id,
       matches: frictionOrigins(domain),
-      js: ["shared/tracking.js", "content/friction.js"],
+      js: FRICTION_SCRIPTS,
       runAt: "document_idle"
     }));
 
@@ -254,6 +268,21 @@ async function pruneStatsIfNeeded(now) {
   });
 }
 
+// Les alarmes peuvent disparaître (mise à jour de l'extension, redémarrage
+// du navigateur sans onStartup, aléas MV3) : sans heartbeat, le temps n'est
+// enregistré qu'aux événements d'onglet et chaque intervalle est plafonné à
+// maxIntervalMs — une longue session se réduit alors à quelques minutes.
+// On revérifie donc à chaque réveil du service worker.
+async function ensureHeartbeatAlarm() {
+  const existing = await chrome.alarms.get(HEARTBEAT_ALARM);
+
+  if (!existing) {
+    await chrome.alarms.create(HEARTBEAT_ALARM, {
+      periodInMinutes: TRACKING.heartbeatMinutes
+    });
+  }
+}
+
 async function startTracking() {
   await chrome.alarms.create(HEARTBEAT_ALARM, {
     periodInMinutes: TRACKING.heartbeatMinutes
@@ -261,6 +290,8 @@ async function startTracking() {
   await syncFrictionScripts();
   await enqueueTrackingUpdate();
 }
+
+ensureHeartbeatAlarm();
 
 chrome.idle.setDetectionInterval(TRACKING.idleSeconds);
 
@@ -314,6 +345,12 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender) => {
+  // Filet de sécurité : les pages des sites suivis réveillent le service
+  // worker même si l'alarme heartbeat s'est perdue en route.
+  if (message?.type === "tracking-heartbeat") {
+    enqueueTrackingUpdate();
+  }
+
   if (message?.type === "open-stats" && sender.tab?.id != null) {
     chrome.tabs.update(sender.tab.id, {
       url: chrome.runtime.getURL("stats/stats.html")

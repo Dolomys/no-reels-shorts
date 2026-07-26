@@ -22,6 +22,7 @@
   --success: #34c759;
   --success-text: #248a3d;
   --warning: #ff9500;
+  --warning-text: #b25000;
   --urgent: #ff3b30;
 }
 
@@ -298,7 +299,12 @@ td.num {
   border-radius: 50%;
 }
 
-td select {
+.site-favicon {
+  flex: none;
+  border-radius: 4px;
+}
+
+.budget-select {
   min-height: 30px;
   padding: 0 8px;
   color: var(--label);
@@ -309,7 +315,7 @@ td select {
   font-size: 12px;
 }
 
-td .action {
+.action {
   min-height: 30px;
   padding: 0 13px;
   cursor: pointer;
@@ -321,22 +327,220 @@ td .action {
   white-space: nowrap;
 }
 
-td .action.watch {
+.action.watch {
   color: var(--primary);
   background: var(--primary-tint);
 }
 
-td .action.watch:hover {
+.action.watch:hover {
   background: rgba(0, 122, 255, 0.2);
 }
 
-td .action.unwatch {
-  color: #c93400;
-  background: rgba(255, 59, 48, 0.1);
+/* Action destructive volontairement discrète : neutre au repos,
+   l'intention rouge n'apparaît qu'au survol. */
+.action.unwatch {
+  color: var(--secondary);
+  border: 1px solid var(--separator);
+  background: transparent;
 }
 
-td .action.unwatch:hover {
-  background: rgba(255, 59, 48, 0.16);
+.action.unwatch:hover {
+  color: #c93400;
+  border-color: rgba(255, 59, 48, 0.35);
+  background: rgba(255, 59, 48, 0.08);
+}
+
+/* Sites surveillés : une carte par site, la barre de budget en vedette. */
+.watched-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.watched-empty {
+  margin: 4px 0 8px;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.watched-card {
+  padding: 16px 18px 14px;
+  border: 1px solid var(--separator);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.watched-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.watched-head .site-cell {
+  font-size: 14px;
+}
+
+.watched-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.budget-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 8px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+.budget-today strong {
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-extension {
+  color: var(--warning-text);
+}
+
+.budget-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.budget-status.ok {
+  color: var(--success-text);
+  background: rgba(52, 199, 89, 0.12);
+}
+
+.budget-status.warn {
+  color: var(--warning-text);
+  background: rgba(255, 149, 0, 0.14);
+}
+
+.budget-status.over {
+  color: var(--urgent);
+  background: rgba(255, 59, 48, 0.12);
+}
+
+.budget-bar {
+  position: relative;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill-quaternary);
+}
+
+/* Repère du seuil de rappel à 70 % : la note de la section devient lisible
+   directement sur la barre. */
+.budget-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 70%;
+  width: 2px;
+  background: rgba(60, 60, 67, 0.22);
+}
+
+.budget-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--success);
+  transition: width 0.3s ease;
+}
+
+.budget-fill.warn {
+  background: var(--warning);
+}
+
+.budget-fill.over {
+  background: var(--urgent);
+}
+
+.watched-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 10px;
+  color: var(--tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Séparateurs « · » entre les métadonnées, quel que soit leur nombre. */
+.watched-foot > * + *::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--tertiary);
+}
+
+.trend-up {
+  color: #c93400;
+}
+
+.trend-down {
+  color: var(--success-text);
+}
+
+/* Autres sites : dépliant discret, le résumé garde le compte visible. */
+details.others summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+details.others summary::-webkit-details-marker {
+  display: none;
+}
+
+details.others summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.others-heading h2 {
+  margin: 0;
+}
+
+.others-heading .card-note {
+  margin: 2px 0 0;
+}
+
+details.others .chevron {
+  margin-left: auto;
+  color: var(--tertiary);
+  font-size: 13px;
+  transition: transform 0.2s ease;
+}
+
+details.others .chevron::before {
+  content: "❯";
+  display: inline-block;
+}
+
+details.others[open] .chevron {
+  transform: rotate(90deg);
+}
+
+details.others .others-hint {
+  margin-top: 12px;
 }
 
 footer {

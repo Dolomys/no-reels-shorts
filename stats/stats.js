@@ -31,6 +31,11 @@ const dailyLegend = document.querySelector("#dailyLegend");
 const hoursChart = document.querySelector("#hoursChart");
 const hoursLegend = document.querySelector("#hoursLegend");
 const sitesTableBody = document.querySelector("#sitesTableBody");
+const watchedList = document.querySelector("#watchedList");
+const othersDetails = document.querySelector("#othersDetails");
+const othersNote = document.querySelector("#othersNote");
+
+const OTHERS_OPEN_KEY = "pauseReelsOthersOpen";
 
 let rangeDays = 14;
 let data = { stats: {}, watched: {}, overtime: {} };
@@ -504,9 +509,7 @@ async function updateWatched(mutate) {
   await refresh();
 }
 
-function renderTable() {
-  const days = recentDayKeys(rangeDays, new Date());
-  const today = dayKey(new Date());
+function totalsForRange(days) {
   const totals = new Map();
 
   for (const day of days) {
@@ -519,32 +522,230 @@ function renderTable() {
     }
   }
 
-  for (const domain of Object.keys(data.watched)) {
-    if (!totals.has(domain)) {
-      totals.set(domain, { seconds: 0, visits: 0 });
-    }
+  return totals;
+}
+
+function budgetSelect(domain, selectedMinutes) {
+  const select = document.createElement("select");
+  select.className = "budget-select";
+  select.setAttribute("aria-label", `Budget quotidien pour ${domain}`);
+
+  for (const minutes of BUDGET_CHOICES) {
+    const option = document.createElement("option");
+    option.value = String(minutes);
+    option.textContent = `${minutes} min/j`;
+    option.selected = minutes === selectedMinutes;
+    select.append(option);
   }
 
-  const rows = [...totals.entries()]
-    .sort((a, b) => b[1].seconds - a[1].seconds)
-    .filter(
-      ([domain], index) => index < MAX_TABLE_ROWS || data.watched[domain]
-    );
+  return select;
+}
+
+// Le point coloré relie le site aux séries des graphiques ; on l'omet dans
+// les cartes surveillées où il serait lu comme un feu de statut.
+function siteLabel(domain, { dot = true } = {}) {
+  const site = document.createElement("span");
+  site.className = "site-cell";
+
+  if (dot) {
+    const swatch = document.createElement("span");
+    swatch.className = "site-dot";
+    swatch.style.background = colorForDomain(domain);
+    site.append(swatch);
+  }
+
+  site.append(NoReelsFavicon.faviconImage(domain), domain);
+
+  return site;
+}
+
+function trendNode(currentSeconds, previousSeconds) {
+  // Sans données sur la période précédente, toute « tendance » serait un
+  // faux signal alarmant (ex. site surveillé depuis hier) : on n'affiche rien.
+  if (previousSeconds === 0) {
+    return null;
+  }
+
+  const node = document.createElement("span");
+  const diffPerDay = (currentSeconds - previousSeconds) / rangeDays;
+
+  if (Math.abs(diffPerDay) < 30) {
+    node.textContent = `→ stable vs ${rangeDays} j précédents`;
+
+    return node;
+  }
+
+  const rising = diffPerDay > 0;
+  node.className = rising ? "trend-up" : "trend-down";
+  node.textContent = `${rising ? "↗ +" : "↘ −"}${formatDuration(
+    Math.abs(diffPerDay)
+  )}/j vs ${rangeDays} j précédents`;
+
+  return node;
+}
+
+function watchedCard(domain, { totals, previousTotals, today, overtimeToday }) {
+  const watchedEntry = data.watched[domain];
+  const budgetMinutes = watchedEntry.budgetMinutes ?? DEFAULT_BUDGET_MINUTES;
+  const total = totals.get(domain) ?? { seconds: 0, visits: 0 };
+  const todaySeconds = dayEntry(data.stats, today, domain).seconds;
+  const extensionsUsed = overtimeToday[domain] ?? 0;
+  const ratio = todaySeconds / (budgetMinutes * 60);
+  const level = ratio >= 1 ? "over" : ratio >= 0.7 ? "warn" : "ok";
+
+  const card = document.createElement("article");
+  card.className = "watched-card";
+
+  const head = document.createElement("div");
+  head.className = "watched-head";
+  head.append(siteLabel(domain, { dot: false }));
+
+  const controls = document.createElement("div");
+  controls.className = "watched-controls";
+
+  const select = budgetSelect(domain, budgetMinutes);
+  select.addEventListener("change", () => {
+    updateWatched((watched) => {
+      watched[domain].budgetMinutes = Number(select.value);
+    });
+  });
+
+  const unwatch = document.createElement("button");
+  unwatch.className = "action unwatch";
+  unwatch.type = "button";
+  unwatch.textContent = "Ne plus surveiller";
+  unwatch.addEventListener("click", async () => {
+    await updateWatched((watched) => {
+      delete watched[domain];
+    });
+    chrome.permissions.remove({ origins: frictionOrigins(domain) });
+  });
+
+  controls.append(select, unwatch);
+  head.append(controls);
+
+  const budgetRow = document.createElement("div");
+  budgetRow.className = "budget-row";
+
+  const budgetLabel = document.createElement("span");
+  budgetLabel.className = "budget-today";
+
+  const todayValue = document.createElement("strong");
+  todayValue.textContent = formatDuration(todaySeconds);
+  budgetLabel.append("Aujourd'hui : ", todayValue, ` / ${budgetMinutes} min`);
+
+  if (extensionsUsed > 0) {
+    const extension = document.createElement("span");
+    extension.className = "budget-extension";
+    extension.textContent = ` (+${extensionsUsed * 5} min de prolongation)`;
+    budgetLabel.append(extension);
+  }
+
+  const budgetStatus = document.createElement("span");
+  budgetStatus.className = `budget-status ${level}`;
+  budgetStatus.textContent =
+    ratio >= 1
+      ? "Budget dépassé"
+      : `${Math.round(ratio * 100)} % utilisé`;
+
+  budgetRow.append(budgetLabel, budgetStatus);
+
+  const bar = document.createElement("div");
+  bar.className = "budget-bar";
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-label", `Budget du jour pour ${domain}`);
+  bar.setAttribute("aria-valuemin", "0");
+  bar.setAttribute("aria-valuemax", "100");
+  bar.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+
+  const fill = document.createElement("div");
+  fill.className = `budget-fill ${level}`;
+  fill.style.width = `${Math.min(100, ratio * 100)}%`;
+  bar.append(fill);
+
+  const foot = document.createElement("div");
+  foot.className = "watched-foot";
+
+  const average = document.createElement("span");
+  average.textContent = `Moyenne ${formatDuration(
+    total.seconds / rangeDays
+  )}/j`;
+
+  const visits = document.createElement("span");
+  visits.textContent = `${(total.visits / rangeDays).toFixed(1)} ouvertures/j`;
+
+  foot.append(average, visits);
+
+  if (watchedEntry.addedAt) {
+    const since = document.createElement("span");
+    since.textContent = `suivi depuis le ${shortDayLabel(
+      watchedEntry.addedAt
+    )}`;
+    foot.append(since);
+  }
+
+  const trend = trendNode(
+    total.seconds,
+    previousTotals.get(domain)?.seconds ?? 0
+  );
+
+  if (trend) {
+    foot.append(trend);
+  }
+
+  card.append(head, budgetRow, bar, foot);
+
+  return card;
+}
+
+function renderWatchedList(context) {
+  const domains = Object.keys(data.watched).sort(
+    (a, b) =>
+      (context.totals.get(b)?.seconds ?? 0) -
+      (context.totals.get(a)?.seconds ?? 0)
+  );
+
+  watchedList.replaceChildren();
+
+  if (domains.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "watched-empty";
+    empty.textContent =
+      "Aucun site surveillé pour l'instant. Choisis un budget dans la " +
+      "liste ci-dessous et clique sur « Surveiller » pour commencer.";
+    watchedList.append(empty);
+
+    return;
+  }
+
+  for (const domain of domains) {
+    watchedList.append(watchedCard(domain, context));
+  }
+}
+
+function renderOthersTable({ totals, today }) {
+  const others = [...totals.entries()]
+    .filter(([domain]) => !data.watched[domain])
+    .sort((a, b) => b[1].seconds - a[1].seconds);
+  const totalSeconds = others.reduce(
+    (sum, [, total]) => sum + total.seconds,
+    0
+  );
+
+  othersNote.textContent =
+    others.length === 0
+      ? "Aucun autre site détecté sur la période."
+      : `${others.length} site${others.length > 1 ? "s" : ""} · ${formatDuration(
+          totalSeconds
+        )} sur la période`;
 
   sitesTableBody.replaceChildren();
 
-  for (const [domain, total] of rows) {
-    const watchedEntry = data.watched[domain];
+  for (const [domain, total] of others.slice(0, MAX_TABLE_ROWS)) {
     const row = document.createElement("tr");
 
     const siteCell = document.createElement("td");
-    const site = document.createElement("span");
-    site.className = "site-cell";
-    const dot = document.createElement("span");
-    dot.className = "site-dot";
-    dot.style.background = colorForDomain(domain);
-    site.append(dot, domain);
-    siteCell.append(site);
+    siteCell.append(siteLabel(domain));
 
     const todayCell = document.createElement("td");
     todayCell.className = "num";
@@ -561,64 +762,33 @@ function renderTable() {
     visitsCell.textContent = (total.visits / rangeDays).toFixed(1);
 
     const budgetCell = document.createElement("td");
-    const actionCell = document.createElement("td");
-    const select = document.createElement("select");
-    select.setAttribute("aria-label", `Budget quotidien pour ${domain}`);
-
-    for (const minutes of BUDGET_CHOICES) {
-      const option = document.createElement("option");
-      option.value = String(minutes);
-      option.textContent = `${minutes} min/j`;
-      option.selected =
-        minutes === (watchedEntry?.budgetMinutes ?? DEFAULT_BUDGET_MINUTES);
-      select.append(option);
-    }
-
+    const select = budgetSelect(domain, DEFAULT_BUDGET_MINUTES);
     budgetCell.append(select);
 
-    if (watchedEntry) {
-      select.addEventListener("change", () => {
-        updateWatched((watched) => {
-          watched[domain].budgetMinutes = Number(select.value);
+    const actionCell = document.createElement("td");
+    const watch = document.createElement("button");
+    watch.className = "action watch";
+    watch.type = "button";
+    watch.textContent = "Surveiller";
+    watch.addEventListener("click", async () => {
+      try {
+        const granted = await chrome.permissions.request({
+          origins: frictionOrigins(domain)
         });
-      });
 
-      const unwatch = document.createElement("button");
-      unwatch.className = "action unwatch";
-      unwatch.type = "button";
-      unwatch.textContent = "Ne plus surveiller";
-      unwatch.addEventListener("click", async () => {
-        await updateWatched((watched) => {
-          delete watched[domain];
-        });
-        chrome.permissions.remove({ origins: frictionOrigins(domain) });
-      });
-      actionCell.append(unwatch);
-    } else {
-      const watch = document.createElement("button");
-      watch.className = "action watch";
-      watch.type = "button";
-      watch.textContent = "Surveiller";
-      watch.addEventListener("click", async () => {
-        try {
-          const granted = await chrome.permissions.request({
-            origins: frictionOrigins(domain)
+        if (granted) {
+          await updateWatched((watched) => {
+            watched[domain] = {
+              budgetMinutes: Number(select.value),
+              addedAt: dayKey(new Date())
+            };
           });
-
-          if (granted) {
-            await updateWatched((watched) => {
-              watched[domain] = {
-                budgetMinutes: Number(select.value),
-                addedAt: dayKey(new Date())
-              };
-            });
-          }
-        } catch (error) {
-          console.error(`Permission refusée pour ${domain}`, error);
         }
-      });
-      actionCell.append(watch);
-    }
+      } catch (error) {
+        console.error(`Permission refusée pour ${domain}`, error);
+      }
+    });
+    actionCell.append(watch);
 
     row.append(
       siteCell,
@@ -630,6 +800,21 @@ function renderTable() {
     );
     sitesTableBody.append(row);
   }
+}
+
+function renderSites() {
+  const today = dayKey(new Date());
+  const context = {
+    today,
+    totals: totalsForRange(recentDayKeys(rangeDays, new Date())),
+    previousTotals: totalsForRange(
+      recentDayKeys(rangeDays * 2, new Date()).slice(0, rangeDays)
+    ),
+    overtimeToday: data.overtime[today] ?? {}
+  };
+
+  renderWatchedList(context);
+  renderOthersTable(context);
 }
 
 function renderTiles() {
@@ -691,12 +876,29 @@ function exportData() {
   URL.revokeObjectURL(url);
 }
 
+// À la première visite (aucune préférence mémorisée), la liste des autres
+// sites est dépliée tant qu'aucun site n'est surveillé : la page ne doit
+// jamais paraître vide pour un nouvel utilisateur.
+let othersOpenApplied = false;
+
+function applyOthersOpenState() {
+  if (othersOpenApplied) {
+    return;
+  }
+
+  othersOpenApplied = true;
+  const stored = localStorage.getItem(OTHERS_OPEN_KEY);
+  othersDetails.open =
+    stored === null ? Object.keys(data.watched).length === 0 : stored === "1";
+}
+
 async function refresh() {
   await loadData();
+  applyOthersOpenState();
   renderTiles();
   renderDailyChart();
   renderHoursChart();
-  renderTable();
+  renderSites();
 }
 
 for (const button of document.querySelectorAll(".filters .range")) {
@@ -710,11 +912,17 @@ for (const button of document.querySelectorAll(".filters .range")) {
 
     renderDailyChart();
     renderHoursChart();
-    renderTable();
+    renderSites();
   });
 }
 
 document.querySelector("#exportButton").addEventListener("click", exportData);
+
+// Seul un geste utilisateur mémorise la préférence : au clic, `open` n'a
+// pas encore basculé, la nouvelle valeur est donc son inverse.
+othersDetails.querySelector("summary").addEventListener("click", () => {
+  localStorage.setItem(OTHERS_OPEN_KEY, othersDetails.open ? "0" : "1");
+});
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "local" && changes[STORAGE_KEYS.stats]) {

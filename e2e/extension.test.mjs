@@ -59,6 +59,32 @@ test("extension e2e", { timeout: 120000 }, async (t) => {
     });
   }
 
+  // Sans ce heartbeat, le service worker MV3 n'est jamais réveillé pendant
+  // une longue session : le temps d'écran serait plafonné à quelques minutes.
+  await t.test("heartbeat alarm is scheduled", async () => {
+    const workerTarget = await browser.waitForTarget(
+      (target) =>
+        target.type() === "service_worker" &&
+        target.url().endsWith("background.js")
+    );
+    const worker = await workerTarget.worker();
+    let alarm = null;
+
+    // La création de l'alarme est asynchrone après l'installation.
+    for (let attempt = 0; attempt < 20 && !alarm; attempt += 1) {
+      alarm = await worker.evaluate(() =>
+        chrome.alarms.get("pause-reels-heartbeat")
+      );
+
+      if (!alarm) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+    }
+
+    assert.ok(alarm, "heartbeat alarm exists");
+    assert.equal(alarm.periodInMinutes, 1);
+  });
+
   await t.test("stats page renders without errors", async () => {
     const page = await browser.newPage();
     const pageErrors = [];

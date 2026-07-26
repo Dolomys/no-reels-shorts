@@ -10,7 +10,8 @@
     "tabs",
     "idle",
     "alarms",
-    "scripting"
+    "scripting",
+    "favicon"
   ],
   "host_permissions": [
     "https://*.instagram.com/*",
@@ -50,7 +51,8 @@
       ],
       "js": [
         "shared/rules.js",
-        "content/blocker.js"
+        "content/blocker.js",
+        "content/heartbeat.js"
       ],
       "run_at": "document_start"
     }

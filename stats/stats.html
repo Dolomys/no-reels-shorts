@@ -66,12 +66,26 @@
         <div class="chart radial" id="hoursChart"></div>
       </section>
 
-      <section class="card" aria-label="Détail par site">
-        <h2>Par site</h2>
+      <section class="card" aria-label="Sites surveillés">
+        <h2>Sites surveillés</h2>
         <p class="card-note">
           Le budget est ta limite quotidienne : rappel discret à 70 %, puis
-          interruption et blocage une fois dépassé. Choisis un budget et
-          clique sur « Surveiller » pour l'activer sur un site.
+          interruption et blocage une fois dépassé.
+        </p>
+        <div class="watched-list" id="watchedList"></div>
+      </section>
+
+      <details class="card others" id="othersDetails">
+        <summary>
+          <span class="others-heading">
+            <h2>Autres sites</h2>
+            <p class="card-note" id="othersNote"></p>
+          </span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <p class="card-note others-hint">
+          Choisis un budget et clique sur « Surveiller » pour activer la
+          limite quotidienne sur un site.
         </p>
         <div class="table-wrap">
           <table>
@@ -88,7 +102,7 @@
             <tbody id="sitesTableBody"></tbody>
           </table>
         </div>
-      </section>
+      </details>
 
       <footer>100 % local · les données restent dans ton navigateur</footer>
     </main>
@@ -96,6 +110,7 @@
     <div class="tooltip" id="tooltip" role="presentation" hidden></div>
 
     <script src="../shared/tracking.js"></script>
+    <script src="../shared/favicon.js"></script>
     <script src="stats.js"></script>
   </body>
 </html>

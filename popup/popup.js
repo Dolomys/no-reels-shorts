@@ -203,7 +203,7 @@ function renderWatchedSites(stats, watched, overtime, today) {
     const copy = document.createElement("div");
     copy.className = "watched-copy";
     const name = document.createElement("strong");
-    name.textContent = domain;
+    name.append(NoReelsFavicon.faviconImage(domain, 14), domain);
     const visits = document.createElement("small");
     visits.textContent =
       entry.visits === 0
@@ -266,7 +266,7 @@ function renderSuggestions(suggestions) {
     item.className = "suggestion";
 
     const name = document.createElement("strong");
-    name.textContent = suggestion.domain;
+    name.append(NoReelsFavicon.faviconImage(suggestion.domain, 14), suggestion.domain);
 
     const detail = document.createElement("small");
     detail.textContent =
