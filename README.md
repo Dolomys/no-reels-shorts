@@ -1,11 +1,11 @@
 # Pause Reels & Shorts
 
 > A Manifest V3 Chrome extension that blocks Instagram/Facebook Reels and
-> YouTube Shorts, measures your *actually active* screen time, and adds
+> YouTube Shorts, measures your _actually active_ screen time, and adds
 > progressive friction on the sites you open on reflex — with no server, no
 > account, and no data collection.
 
-[![CI](https://github.com/OWNER/no-reels-shorts/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/no-reels-shorts/actions/workflows/ci.yml)
+[![CI](https://github.com/dolomys/no-reels-shorts/actions/workflows/ci.yml/badge.svg)](https://github.com/dolomys/no-reels-shorts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 🇫🇷 [Version française](README.fr.md)
@@ -27,7 +27,7 @@ recorded per site and per hour, sliced across hour boundaries so intervals
 crossing midnight stay accurate.
 
 **Detects reflex sites and adds friction.** Sites with high multi-day time
-or open counts are *suggested* in the popup. Accepting one requests host
+or open counts are _suggested_ in the popup. Accepting one requests host
 permission **for that site only** and assigns it a daily budget. Friction is
 progressive: a discreet reminder at 70 % of budget, an interruption screen
 on overrun (two 5-minute extensions max), then a block until the next day.
