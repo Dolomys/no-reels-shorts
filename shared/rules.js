@@ -3,7 +3,8 @@
 
   const DEFAULT_SETTINGS = Object.freeze({
     instagramEnabled: true,
-    youtubeEnabled: true
+    youtubeEnabled: true,
+    facebookEnabled: true
   });
 
   function escapeRegex(value) {
@@ -44,6 +45,18 @@
       redirectRuleId: 2,
       routePattern: "shorts",
       safeUrl: "https://www.youtube.com/"
+    }),
+    facebook: createPlatformRule({
+      enabledKey: "facebookEnabled",
+      hostnames: [
+        "facebook.com",
+        "www.facebook.com",
+        "m.facebook.com",
+        "web.facebook.com"
+      ],
+      redirectRuleId: 3,
+      routePattern: "reels?",
+      safeUrl: "https://www.facebook.com/"
     })
   });
 

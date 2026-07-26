@@ -71,6 +71,18 @@
     });
   }
 
+  // Le fil Facebook est découpé en unités data-pagelet="FeedUnit_n" :
+  // une unité contenant un lien de Reel est une étagère ou un Reel partagé.
+  function markFacebookReels() {
+    document
+      .querySelectorAll('a[href^="/reel/"], a[href^="/reels/"]')
+      .forEach((link) => {
+        link
+          .closest('[data-pagelet^="FeedUnit"]')
+          ?.setAttribute("data-pause-reels-blocked", "");
+      });
+  }
+
   const platformBehaviors = Object.freeze({
     instagram: Object.freeze({
       datasetKey: "pauseReelsInstagram",
@@ -79,6 +91,10 @@
     youtube: Object.freeze({
       datasetKey: "pauseReelsYoutube",
       markBlockedContent: markYouTubeShorts
+    }),
+    facebook: Object.freeze({
+      datasetKey: "pauseReelsFacebook",
+      markBlockedContent: markFacebookReels
     })
   });
   const currentBehavior = platformBehaviors[platform];

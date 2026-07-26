@@ -12,6 +12,7 @@ const {
 test("recognizes supported platform hostnames", () => {
   assert.equal(platformForHostname("www.instagram.com"), "instagram");
   assert.equal(platformForHostname("m.youtube.com"), "youtube");
+  assert.equal(platformForHostname("web.facebook.com"), "facebook");
   assert.equal(platformForHostname("example.com"), null);
 });
 
@@ -34,6 +35,17 @@ test("blocks direct YouTube Shorts routes by default", () => {
   assert.equal(
     blockedDestination("https://m.youtube.com/shorts/ABC123?feature=share"),
     "https://www.youtube.com/"
+  );
+});
+
+test("blocks direct Facebook Reel routes by default", () => {
+  assert.equal(
+    blockedDestination("https://www.facebook.com/reel/123456/"),
+    "https://www.facebook.com/"
+  );
+  assert.equal(
+    blockedDestination("https://m.facebook.com/reels/"),
+    "https://www.facebook.com/"
   );
 });
 
@@ -69,6 +81,20 @@ test("respects per-platform settings", () => {
 test("network redirect patterns match every supported short-form hostname", () => {
   const instagramRedirect = new RegExp(PLATFORM_RULES.instagram.redirectRegex);
   const youtubeRedirect = new RegExp(PLATFORM_RULES.youtube.redirectRegex);
+  const facebookRedirect = new RegExp(PLATFORM_RULES.facebook.redirectRegex);
+
+  assert.equal(
+    facebookRedirect.test("https://www.facebook.com/reel/123456/"),
+    true
+  );
+  assert.equal(
+    facebookRedirect.test("https://web.facebook.com/reels/"),
+    true
+  );
+  assert.equal(
+    facebookRedirect.test("https://www.facebook.com/watch/?v=123"),
+    false
+  );
 
   assert.equal(
     instagramRedirect.test("https://www.instagram.com/reel/ABC123/"),

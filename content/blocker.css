@@ -3,11 +3,14 @@ html[data-pause-reels-instagram="on"] a[href^="/reels/"],
 html[data-pause-reels-instagram="on"] a[href="/reels/"],
 html[data-pause-reels-youtube="on"] a[href^="/shorts/"],
 html[data-pause-reels-youtube="on"] ytd-reel-shelf-renderer,
-html[data-pause-reels-youtube="on"] ytd-rich-shelf-renderer[is-shorts] {
+html[data-pause-reels-youtube="on"] ytd-rich-shelf-renderer[is-shorts],
+html[data-pause-reels-facebook="on"] a[href^="/reel/"],
+html[data-pause-reels-facebook="on"] a[href^="/reels/"] {
   display: none !important;
 }
 
 html[data-pause-reels-instagram="on"] article[data-pause-reels-blocked],
-html[data-pause-reels-youtube="on"] [data-pause-reels-blocked] {
+html[data-pause-reels-youtube="on"] [data-pause-reels-blocked],
+html[data-pause-reels-facebook="on"] [data-pause-reels-blocked] {
   display: none !important;
 }
